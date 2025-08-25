@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Schedina Bot{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                            <h2 class="fw-bold">Accedi al tuo Account</h2>
+                            <p class="text-muted">Bentornato! Accedi per continuare</p>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('login') }}">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Username
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="username" name="username" required>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-2"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control form-control-lg" id="password" name="password" required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePassword()">
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Accedi
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <p class="text-muted mb-3">Non hai ancora un account?</p>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Registrati Gratis
+                            </a>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <small class="text-muted">
+                                <a href="#" class="text-decoration-none">Password dimenticata?</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Demo Credentials -->
+                <div class="card mt-4 border-info">
+                    <div class="card-body">
+                        <h6 class="card-title text-info">
+                            <i class="fas fa-info-circle me-2"></i>Account Demo
+                        </h6>
+                        <p class="card-text small text-muted mb-2">
+                            Per testare l'applicazione, puoi usare:
+                        </p>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Username:</strong> demo<br>
+                                <strong>Password:</strong> demo123
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-sm btn-info" onclick="fillDemo()">
+                                    <i class="fas fa-magic me-1"></i>Compila
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword() {
+    const passwordField = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleIcon.className = 'fas fa-eye-slash';
+    } else {
+        passwordField.type = 'password';
+        toggleIcon.className = 'fas fa-eye';
+    }
+}
+
+function fillDemo() {
+    document.getElementById('username').value = 'demo';
+    document.getElementById('password').value = 'demo123';
+}
+
+// Auto-focus sul primo campo
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('username').focus();
+});
+</script>
+{% endblock %}

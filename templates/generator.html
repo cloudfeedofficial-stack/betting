@@ -1,0 +1,1069 @@
+{% extends "base.html" %}
+
+{% block title %}Generatore Schedine Calcio - Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="bi bi-trophy-fill me-3"></i>
+                Generatore Schedine Calcio
+            </h1>
+            <p class="lead text-muted">Crea schedine personalizzate con criteri specifici</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Selezione Tipo Schedina -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear-fill me-2"></i>
+                    Configurazione Schedina
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="schedinaForm">
+                    <!-- Tipo di Schedina -->
+                    <div class="mb-3">
+                        <label for="tipoSchedina" class="form-label fw-bold">Tipo di Schedina</label>
+                        <select class="form-select" id="tipoSchedina" required>
+                            <option value="">Seleziona tipo...</option>
+                            <option value="classica">Classica</option>
+                            <option value="poker">Poker (4 partite)</option>
+                            <option value="attendibile">Attendibile (quote ≤ 1.3)</option>
+                            <option value="doppia">Doppia (1 partita)</option>
+                            <option value="tris">Tris (2-4 partite)</option>
+                            <option value="bomba">Bomba</option>
+                            <option value="over_under">Over/Under</option>
+                            <option value="goal_nogoal">Goal/NoGoal</option>
+                        </select>
+                    </div>
+
+                    <!-- Parametri Dinamici -->
+                    <div id="parametriDinamici"></div>
+
+                    <!-- Pulsante Genera -->
+                    <button type="submit" class="btn btn-primary w-100" id="btnGenera">
+                        <i class="bi bi-magic me-2"></i>
+                        Genera Schedina
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selezione Tornei -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check me-2"></i>
+                    Selezione Tornei
+                    <small class="text-muted ms-2">(scorri per vedere tutti)</small>
+                </h5>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnSelectAllTournaments">
+                        <i class="bi bi-check-all me-1"></i>Seleziona Tutti
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnDeselectAllTournaments">
+                        <i class="bi bi-x-square me-1"></i>Deseleziona Tutti
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Campo di ricerca tornei -->
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchTournaments" 
+                               placeholder="Cerca tornei... (es: Serie A, Premier League, Champions)">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearchTournaments">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    <small class="text-muted">Digita per filtrare i tornei in tempo reale</small>
+                </div>
+                
+                <div class="tournament-selector-container">
+                    <div class="tournament-selector" id="tournamentSelector">
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Caricamento tornei...</span>
+                            </div>
+                            <p class="mt-2">Caricamento tornei in corso...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Selezione Date -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-calendar-check me-2"></i>
+                    Selezione Date
+                </h5>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnSelectAllDates">
+                        <i class="bi bi-calendar-check me-1"></i>Seleziona Tutte
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnDeselectAllDates">
+                        <i class="bi bi-calendar-x me-1"></i>Deseleziona Tutte
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Suggerimento:</strong> Se non selezioni nessuna data, verranno utilizzate tutte le date disponibili.
+                </div>
+                <div class="date-selector" id="dateSelector">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Caricamento date...</span>
+                        </div>
+                        <p class="mt-2">Caricamento date in corso...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Risultati -->
+<div class="row" id="risultatiSection" style="display: none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check me-2"></i>
+                    Schedina Generata
+                </h5>
+                <div class="d-flex gap-2">
+                    <!-- Controlli Header -->
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="headerType" id="headerStandard" value="standard" checked>
+                        <label class="btn btn-outline-primary btn-sm" for="headerStandard">
+                            <i class="bi bi-card-heading me-1"></i>Standard
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="headerType" id="headerPersonalizzato" value="personalizzato">
+                        <label class="btn btn-outline-primary btn-sm" for="headerPersonalizzato">
+                            <i class="bi bi-image me-1"></i>Personalizzato
+                        </label>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary btn-sm" id="btnGeneraSchedina">
+                        <i class="bi bi-image me-1"></i>
+                        Genera Schedina
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Quota Totale -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mx-auto">
+                        <div class="quota-display" id="quotaTotaleDisplay">
+                            Quota Totale: <span id="quotaTotale">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Banner (nascosto inizialmente) -->
+                <div id="bannerUploadSection" class="mb-4" style="display: none;">
+                    <div class="card border-info">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0">
+                                <i class="bi bi-cloud-upload me-2"></i>
+                                Carica Banner Personalizzato
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <input type="file" class="form-control" id="bannerFile" accept="image/*">
+                                        <div class="form-text">
+                                            <strong>Formato consigliato:</strong> 800x120 pixel (rapporto 4:1)<br>
+                                            <strong>Formati supportati:</strong> PNG, JPG, JPEG, GIF<br>
+                                            <strong>Dimensione massima:</strong> 16MB
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-info btn-sm" id="btnUploadBanner">
+                                        <i class="bi bi-upload me-2"></i>
+                                        Carica Banner
+                                    </button>
+                                </div>
+                                <div class="col-md-4">
+                                    <div id="bannerPreview" class="text-center" style="display: none;">
+                                        <img id="bannerPreviewImg" src="" alt="Anteprima Banner" class="img-fluid rounded border" style="max-height: 80px;">
+                                        <div class="mt-2">
+                                            <small class="text-success" id="bannerInfo"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabella Partite -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Orario</th>
+                                <th>Partita</th>
+                                <th>Torneo</th>
+                                <th>Risultato</th>
+                                <th>Quota</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabellaPartite">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert per messaggi -->
+<div id="alertContainer"></div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Stili per la sezione tornei compatta */
+.tournament-selector-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+}
+
+.tournament-selector {
+    /* Rimuovi padding extra */
+}
+
+.tournament-item {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem !important;
+    background-color: white;
+    border-radius: 0.25rem;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s ease;
+}
+
+.tournament-item:hover {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+    transform: translateX(2px);
+}
+
+.tournament-item .form-check-input:checked + .form-check-label {
+    color: #0d6efd;
+    font-weight: 500;
+}
+
+.tournament-item .form-check-label {
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 0;
+    padding: 0.25rem 0;
+}
+
+/* Scrollbar personalizzata */
+.tournament-selector-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tournament-selector-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.tournament-selector-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.tournament-selector-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Indicatore di scroll */
+.tournament-selector-container::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: linear-gradient(transparent, rgba(248, 249, 250, 0.8));
+    pointer-events: none;
+}
+
+/* Stili per il contatore risultati */
+.tournament-selector .alert {
+    margin-top: 1rem;
+    margin-bottom: 0;
+    font-size: 0.875rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .tournament-selector-container {
+        max-height: 300px;
+    }
+    
+    .tournament-item {
+        padding: 0.75rem;
+    }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let tournaments = [];
+    let dates = [];
+    let currentSchedina = null;
+
+    // Inizializzazione asincrona per garantire l'ordine corretto
+    async function initializeApp() {
+        try {
+            console.log('🔄 Inizializzazione app...');
+            
+            // 1. Carica i dati base (tornei e date)
+            await loadTournaments();
+            await loadDates();
+            
+            // 2. Carica le selezioni tornei salvate dell'utente
+            await loadUserTournamentSelections();
+            
+            // 3. Ora renderizza i tornei con le selezioni applicate
+            renderTournaments();
+            
+            // 4. Carica parametri dinamici iniziali
+            updateParametriDinamici();
+            
+            console.log('🚀 App inizializzata correttamente');
+            console.log(`📊 Stato: ${tournaments.length} tornei, ${window.savedTournamentSelections?.length || 0} selezionati`);
+        } catch (error) {
+            console.error('❌ Errore nell\'inizializzazione:', error);
+        }
+    }
+    
+    // Avvia l'inizializzazione
+    initializeApp();
+
+    // Event listeners
+    document.getElementById('tipoSchedina').addEventListener('change', updateParametriDinamici);
+    document.getElementById('schedinaForm').addEventListener('submit', generateSchedina);
+    document.getElementById('btnSelectAllTournaments').addEventListener('click', selectAllTournaments);
+    document.getElementById('btnDeselectAllTournaments').addEventListener('click', deselectAllTournaments);
+    document.getElementById('btnSelectAllDates').addEventListener('click', selectAllDates);
+    document.getElementById('btnDeselectAllDates').addEventListener('click', deselectAllDates);
+    document.getElementById('btnGeneraSchedina').addEventListener('click', generateSchedinaImage);
+    document.getElementById('btnUploadBanner').addEventListener('click', uploadBanner);
+    
+    // Event listeners per ricerca tornei
+    document.getElementById('searchTournaments').addEventListener('input', filterTournaments);
+    document.getElementById('clearSearchTournaments').addEventListener('click', clearTournamentSearch);
+    
+    // Gestione cambio tipo header
+    document.querySelectorAll('input[name="headerType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const bannerSection = document.getElementById('bannerUploadSection');
+            if (this.value === 'personalizzato') {
+                bannerSection.style.display = 'block';
+            } else {
+                bannerSection.style.display = 'none';
+            }
+        });
+    });
+
+    async function loadTournaments() {
+        try {
+            const response = await fetch('/api/tournaments');
+            const data = await response.json();
+            tournaments = data;
+            console.log(`📋 Caricati ${tournaments.length} tornei`);
+            // Non renderizziamo qui - sarà fatto dopo aver caricato le selezioni
+        } catch (error) {
+            console.error('Errore nel caricamento dei tornei:', error);
+            showAlert('Errore nel caricamento dei tornei', 'danger');
+        }
+    }
+
+    async function loadDates() {
+        try {
+            const response = await fetch('/api/dates');
+            const data = await response.json();
+            dates = data;
+            renderDates();
+            console.log(`📅 Caricate ${dates.length} date`);
+        } catch (error) {
+            console.error('Errore nel caricamento delle date:', error);
+            showAlert('Errore nel caricamento delle date', 'danger');
+        }
+    }
+
+    function renderTournaments(filteredTournaments = null) {
+        const container = document.getElementById('tournamentSelector');
+        container.innerHTML = '';
+
+        const tournamentsToRender = filteredTournaments || tournaments;
+        
+        if (tournamentsToRender.length === 0) {
+            container.innerHTML = '<p class="text-muted"><i class="bi bi-search me-2"></i>Nessun torneo trovato con i criteri di ricerca</p>';
+            return;
+        }
+
+        // Assicurati che le selezioni salvate siano caricate
+        if (!window.savedTournamentSelections) {
+            window.savedTournamentSelections = [];
+        }
+
+        tournamentsToRender.forEach(tournament => {
+            const div = document.createElement('div');
+            div.className = 'form-check mb-2 tournament-item';
+            
+            // Controlla se questo torneo è nelle selezioni salvate
+            const isSelected = window.savedTournamentSelections.includes(tournament.code);
+            
+            div.innerHTML = `
+                <input class="form-check-input tournament-checkbox" type="checkbox" 
+                       name="tournaments" value="${tournament.code}" id="tournament_${tournament.code}" ${isSelected ? 'checked' : ''}>
+                <label class="form-check-label" for="tournament_${tournament.code}">
+                    <strong>${tournament.code}</strong> - ${tournament.name}
+                </label>
+            `;
+            container.appendChild(div);
+        });
+        
+        // Mostra contatore risultati se è una ricerca
+        if (filteredTournaments) {
+            const counter = document.createElement('div');
+            counter.className = 'alert alert-info mt-2';
+            counter.innerHTML = `<i class="bi bi-info-circle me-2"></i>Trovati ${filteredTournaments.length} tornei su ${tournaments.length} totali`;
+            container.appendChild(counter);
+        }
+        
+        console.log(`🔄 Renderizzati ${tournamentsToRender.length} tornei, ${window.savedTournamentSelections.length} selezionati`);
+    }
+    
+    function filterTournaments() {
+        const searchTerm = document.getElementById('searchTournaments').value.toLowerCase().trim();
+        
+        if (searchTerm === '') {
+            renderTournaments(); // Mostra tutti i tornei - le selezioni sono già applicate nel render
+            return;
+        }
+        
+        const filteredTournaments = tournaments.filter(tournament => {
+            const code = tournament.code.toLowerCase();
+            const name = tournament.name.toLowerCase();
+            return code.includes(searchTerm) || name.includes(searchTerm);
+        });
+        
+        renderTournaments(filteredTournaments); // Le selezioni sono già applicate nel render
+    }
+    
+    function clearTournamentSearch() {
+        document.getElementById('searchTournaments').value = '';
+        renderTournaments(); // Mostra tutti i tornei - le selezioni sono già applicate nel render
+    }
+
+    function renderDates() {
+        const container = document.getElementById('dateSelector');
+        container.innerHTML = '';
+
+        if (dates.length === 0) {
+            container.innerHTML = '<p class="text-muted">Nessuna data disponibile</p>';
+            return;
+        }
+
+        // Crea una griglia per le date
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        dates.forEach((date, index) => {
+            const col = document.createElement('div');
+            col.className = 'col-md-3 col-sm-4 col-6 mb-2';
+            
+            const div = document.createElement('div');
+            div.className = 'form-check';
+            div.innerHTML = `
+                <input class="form-check-input date-checkbox" type="checkbox" 
+                       value="${date.value}" id="date_${index}">
+                <label class="form-check-label" for="date_${index}">
+                    ${date.display}
+                </label>
+            `;
+            col.appendChild(div);
+            row.appendChild(col);
+        });
+
+        container.appendChild(row);
+    }
+
+    function selectAllTournaments() {
+        document.querySelectorAll('.tournament-checkbox').forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        
+        // Aggiorna immediatamente la variabile globale
+        const allTournaments = [];
+        document.querySelectorAll('.tournament-checkbox').forEach(checkbox => {
+            allTournaments.push(checkbox.value);
+        });
+        window.savedTournamentSelections = allTournaments;
+        
+        // Salva nel database
+        saveUserTournamentSelections();
+    }
+
+    function deselectAllTournaments() {
+        document.querySelectorAll('.tournament-checkbox').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        
+        // Aggiorna immediatamente la variabile globale
+        window.savedTournamentSelections = [];
+        
+        // Salva nel database
+        saveUserTournamentSelections();
+    }
+
+    function selectAllDates() {
+        document.querySelectorAll('.date-checkbox').forEach(checkbox => {
+            checkbox.checked = true;
+        });
+    }
+
+    function deselectAllDates() {
+        document.querySelectorAll('.date-checkbox').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+    }
+
+    function updateParametriDinamici() {
+        const tipo = document.getElementById('tipoSchedina').value;
+        const container = document.getElementById('parametriDinamici');
+        container.innerHTML = '';
+
+        switch(tipo) {
+            case 'classica':
+                container.innerHTML = `
+                    <div class="mb-3">
+                        <label for="quotaMin" class="form-label">Quota Minima Totale</label>
+                        <input type="number" class="form-control" id="quotaMin" 
+                               min="1" max="100" step="0.1" value="2.0" required>
+                        <div class="form-text">Quota totale minima della schedina</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quotaMax" class="form-label">Quota Massima Totale</label>
+                        <input type="number" class="form-control" id="quotaMax" 
+                               min="1" max="1000" step="0.1" value="10.0" required>
+                        <div class="form-text">Quota totale massima della schedina</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="minPartite" class="form-label">Numero Minimo Partite</label>
+                        <input type="number" class="form-control" id="minPartite" 
+                               min="1" max="15" value="1" required>
+                        <div class="form-text">Numero minimo di partite nella schedina</div>
+                    </div>
+                `;
+                break;
+            case 'attendibile':
+                container.innerHTML = `
+                    <div class="mb-3">
+                        <label for="quotaMax" class="form-label">Quota Massima Totale</label>
+                        <input type="number" class="form-control" id="quotaMax" 
+                               min="1" max="10" step="0.1" value="3.0" required>
+                        <div class="form-text">Quota totale massima della schedina (solo quote ≤ 1.3)</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="minPartite" class="form-label">Numero Minimo Partite</label>
+                        <input type="number" class="form-control" id="minPartite" 
+                               min="1" max="15" value="3" required>
+                        <div class="form-text">Numero minimo di partite nella schedina</div>
+                    </div>
+                `;
+                break;
+            case 'bomba':
+                container.innerHTML = `
+                    <div class="mb-3">
+                        <label for="quotaMin" class="form-label">Quota Minima Totale</label>
+                        <input type="number" class="form-control" id="quotaMin" 
+                               min="5" max="100" step="0.1" value="5.0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="numMinPartite" class="form-label">Numero Minimo Partite</label>
+                        <input type="number" class="form-control" id="numMinPartite" 
+                               min="2" max="10" value="3" required>
+                    </div>
+                `;
+                break;
+            case 'over_under':
+            case 'goal_nogoal':
+                container.innerHTML = `
+                    <div class="mb-3">
+                        <label for="maxMatches" class="form-label">Numero Massimo Partite</label>
+                        <input type="number" class="form-control" id="maxMatches" 
+                               min="1" max="10" value="5" required>
+                    </div>
+                `;
+                break;
+            default:
+                // Per poker, doppia, tris non servono parametri aggiuntivi
+                break;
+        }
+    }
+
+    function generateSchedina(e) {
+        e.preventDefault();
+        
+        const tipo = document.getElementById('tipoSchedina').value;
+        if (!tipo) {
+            showAlert('Seleziona un tipo di schedina', 'warning');
+            return;
+        }
+
+        // Raccogli i tornei selezionati
+        const selectedTournaments = Array.from(document.querySelectorAll('.tournament-checkbox:checked'))
+            .map(checkbox => checkbox.value);
+
+        if (selectedTournaments.length === 0) {
+            showAlert('Seleziona almeno un torneo', 'warning');
+            return;
+        }
+
+        // Raccogli le date selezionate
+        const selectedDates = Array.from(document.querySelectorAll('.date-checkbox:checked'))
+            .map(checkbox => checkbox.value);
+
+        // Prepara i dati da inviare
+        const requestData = {
+            tipo_schedina: tipo,
+            selected_tournaments: selectedTournaments,
+            selected_dates: selectedDates
+        };
+
+        // Aggiungi parametri specifici in base al tipo
+        switch(tipo) {
+            case 'classica':
+                requestData.quota_min = parseFloat(document.getElementById('quotaMin').value);
+                requestData.quota_max = parseFloat(document.getElementById('quotaMax').value);
+                requestData.min_partite = parseInt(document.getElementById('minPartite').value);
+                break;
+            case 'attendibile':
+                requestData.quota_max = parseFloat(document.getElementById('quotaMax').value);
+                requestData.min_partite = parseInt(document.getElementById('minPartite').value);
+                break;
+            case 'bomba':
+                requestData.quota_min = parseFloat(document.getElementById('quotaMin').value);
+                requestData.num_min_partite = parseInt(document.getElementById('numMinPartite').value);
+                break;
+            case 'over_under':
+            case 'goal_nogoal':
+                requestData.max_matches = parseInt(document.getElementById('maxMatches').value);
+                break;
+        }
+
+        // Mostra loading
+        const btnGenera = document.getElementById('btnGenera');
+        const originalText = btnGenera.innerHTML;
+        btnGenera.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generazione...';
+        btnGenera.disabled = true;
+
+        // Invia richiesta
+        fetch('/api/generate_schedina', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                currentSchedina = data;
+                displaySchedina(data);
+                showAlert(`Schedina generata con successo! ${data.num_partite} partite, quota totale: ${data.quota_totale}`, 'success');
+                
+                // Aggiorna i crediti in tempo reale
+                if (data.crediti_rimanenti !== undefined) {
+                    updateCreditsDisplay(data.crediti_rimanenti);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Errore:', error);
+            showAlert('Errore nella generazione della schedina', 'danger');
+        })
+        .finally(() => {
+            btnGenera.innerHTML = originalText;
+            btnGenera.disabled = false;
+        });
+    }
+
+    function displaySchedina(data) {
+        // Mostra la sezione risultati
+        document.getElementById('risultatiSection').style.display = 'block';
+        
+        // Aggiorna quota totale
+        document.getElementById('quotaTotale').textContent = data.quota_totale;
+        
+        // Popola tabella partite
+        const tbody = document.getElementById('tabellaPartite');
+        tbody.innerHTML = '';
+        
+        data.schedina.forEach(match => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${match.data}</td>
+                <td>${match.orario}</td>
+                <td><strong>${match.squadra1}</strong> vs <strong>${match.squadra2}</strong></td>
+                <td><small>${match.torneo_nome}</small></td>
+                <td><span class="badge bg-primary">${match.risultato}</span></td>
+                <td><strong>${match.quota}</strong></td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        // Scroll alla sezione risultati
+        document.getElementById('risultatiSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generateSchedinaImage() {
+        if (!currentSchedina) {
+            showAlert('Nessuna schedina da generare', 'warning');
+            return;
+        }
+
+        // Ottieni il tipo di header selezionato
+        const headerType = document.querySelector('input[name="headerType"]:checked').value;
+        
+        // Verifica se è necessario un banner personalizzato
+        if (headerType === 'personalizzato' && !uploadedBannerPath) {
+            showAlert('Carica prima un banner personalizzato o seleziona "Standard"', 'warning');
+            return;
+        }
+
+        // Mostra loading
+        const btn = document.getElementById('btnGeneraSchedina');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Generando...';
+        btn.disabled = true;
+
+        // Prepara i dati da inviare
+        const requestData = {
+            ...currentSchedina,
+            header_type: headerType,
+            custom_banner: headerType === 'personalizzato' ? uploadedBannerPath : null
+        };
+
+        fetch('/api/generate_image', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                // Mostra l'immagine generata
+                showSchedinaImage(data.image_path);
+                showAlert(data.message, 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Errore:', error);
+            showAlert('Errore nella generazione della schedina grafica', 'danger');
+        })
+        .finally(() => {
+            // Ripristina il pulsante
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function showSchedinaImage(imagePath) {
+        // Crea un modal per mostrare l'immagine
+        const modalHTML = `
+            <div class="modal fade" id="schedinaModal" tabindex="-1" aria-labelledby="schedinaModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="schedinaModalLabel">
+                                <i class="bi bi-image me-2"></i>
+                                Schedina Grafica Generata
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img src="${imagePath}" class="img-fluid rounded shadow" alt="Schedina Grafica" style="max-width: 100%; height: auto;">
+                        </div>
+                        <div class="modal-footer">
+                            <a href="${imagePath}" download class="btn btn-success">
+                                <i class="bi bi-download me-2"></i>
+                                Scarica Immagine
+                            </a>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Rimuovi modal esistente se presente
+        const existingModal = document.getElementById('schedinaModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // Aggiungi il nuovo modal
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Mostra il modal
+        const modal = new bootstrap.Modal(document.getElementById('schedinaModal'));
+        modal.show();
+
+        // Rimuovi il modal dal DOM quando viene chiuso
+        document.getElementById('schedinaModal').addEventListener('hidden.bs.modal', function () {
+            this.remove();
+        });
+    }
+
+    let uploadedBannerPath = null;
+
+    function uploadBanner() {
+        const fileInput = document.getElementById('bannerFile');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            showAlert('Seleziona un file prima di caricarlo', 'warning');
+            return;
+        }
+
+        // Verifica tipo file
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            showAlert('Tipo di file non supportato. Usa PNG, JPG, JPEG o GIF', 'danger');
+            return;
+        }
+
+        // Verifica dimensione (16MB)
+        if (file.size > 16 * 1024 * 1024) {
+            showAlert('File troppo grande. Dimensione massima: 16MB', 'danger');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('banner', file);
+
+        // Mostra loading
+        const btn = document.getElementById('btnUploadBanner');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Caricando...';
+        btn.disabled = true;
+
+        fetch('/api/upload_banner', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                showAlert(data.error, 'danger');
+            } else {
+                // Salva il percorso del banner
+                uploadedBannerPath = data.banner_path;
+                
+                // Mostra anteprima
+                const preview = document.getElementById('bannerPreview');
+                const previewImg = document.getElementById('bannerPreviewImg');
+                const bannerInfo = document.getElementById('bannerInfo');
+                
+                previewImg.src = '/' + data.banner_path;
+                bannerInfo.innerHTML = `${data.dimensions.width}x${data.dimensions.height}px`;
+                preview.style.display = 'block';
+                
+                // Mostra suggerimenti se presenti
+                if (data.suggestions && data.suggestions.length > 0) {
+                    showAlert(data.message + '<br><strong>Suggerimenti:</strong><br>' + data.suggestions.join('<br>'), 'info');
+                } else {
+                    showAlert(data.message, 'success');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Errore:', error);
+            showAlert('Errore nel caricamento del banner', 'danger');
+        })
+        .finally(() => {
+            // Ripristina il pulsante
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    }
+
+    function showAlert(message, type) {
+        const alertContainer = document.getElementById('alertContainer');
+        const alertId = 'alert_' + Date.now();
+        
+        const alertHTML = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert" id="${alertId}">
+                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        alertContainer.insertAdjacentHTML('beforeend', alertHTML);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            const alert = document.getElementById(alertId);
+            if (alert) {
+                alert.remove();
+            }
+        }, 5000);
+    }
+
+    // Funzione per aggiornare i crediti nella navbar
+    function updateCreditsDisplay(newCredits) {
+        const creditsElement = document.querySelector('.navbar-nav .nav-link .fas.fa-coins').parentElement;
+        if (creditsElement) {
+            // Aggiorna il testo
+            creditsElement.innerHTML = `<i class="fas fa-coins me-1"></i>${newCredits} crediti`;
+            
+            // Effetto visivo di aggiornamento
+            creditsElement.style.transition = 'all 0.3s ease';
+            creditsElement.style.backgroundColor = '#28a745';
+            creditsElement.style.color = 'white';
+            creditsElement.style.borderRadius = '15px';
+            creditsElement.style.padding = '2px 8px';
+            
+            // Rimuovi l'effetto dopo 2 secondi
+            setTimeout(() => {
+                creditsElement.style.backgroundColor = '';
+                creditsElement.style.color = '';
+                creditsElement.style.borderRadius = '';
+                creditsElement.style.padding = '';
+            }, 2000);
+        }
+    }
+
+    // Funzione per caricare le selezioni tornei salvate
+    async function loadUserTournamentSelections() {
+        try {
+            const response = await fetch('/api/get_user_tournaments');
+            const data = await response.json();
+            
+            if (data.success) {
+                // Salva le selezioni in una variabile globale
+                window.savedTournamentSelections = data.selected_tournaments;
+                console.log('✅ Selezioni tornei caricate:', window.savedTournamentSelections);
+                // NON chiamiamo applyTournamentSelections() qui perché i checkbox non esistono ancora
+                // Le selezioni saranno applicate quando renderTournaments() viene chiamato
+            }
+        } catch (error) {
+            console.error('Errore nel caricamento selezioni tornei:', error);
+            window.savedTournamentSelections = [];
+        }
+    }
+    
+    // Funzione per applicare le selezioni ai checkbox (DEPRECATA - ora integrata in renderTournaments)
+    // function applyTournamentSelections() {
+    //     if (!window.savedTournamentSelections) return;
+    //     
+    //     document.querySelectorAll('input[name="tournaments"]').forEach(checkbox => {
+    //         checkbox.checked = window.savedTournamentSelections.includes(checkbox.value);
+    //     });
+    // }
+
+    // Funzione per salvare le selezioni tornei
+    async function saveUserTournamentSelections() {
+        try {
+            const selectedTournaments = [];
+            document.querySelectorAll('input[name="tournaments"]:checked').forEach(checkbox => {
+                selectedTournaments.push(checkbox.value);
+            });
+
+            // Aggiorna la variabile globale immediatamente PRIMA della chiamata API
+            window.savedTournamentSelections = [...selectedTournaments]; // Copia array per evitare riferimenti
+            
+            console.log(`💾 Salvando selezioni: ${selectedTournaments.join(', ')}`);
+
+            const response = await fetch('/api/save_user_tournaments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    selected_tournaments: selectedTournaments
+                })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                console.log(`✅ Selezioni tornei salvate: ${selectedTournaments.length} tornei`);
+            } else {
+                console.error('Errore nel salvataggio selezioni tornei:', data.error);
+                // In caso di errore, ricarica le selezioni dal server
+                await loadUserTournamentSelections();
+            }
+        } catch (error) {
+            console.error('Errore nel salvataggio selezioni tornei:', error);
+            // In caso di errore, ricarica le selezioni dal server
+            await loadUserTournamentSelections();
+        }
+    }
+
+    // Aggiungi event listener per salvare automaticamente le selezioni
+    function setupTournamentAutoSave() {
+        // Salva automaticamente quando cambia una selezione
+        document.addEventListener('change', function(e) {
+            if (e.target.name === 'tournaments') {
+                console.log(`🔄 Cambio selezione torneo: ${e.target.value} = ${e.target.checked}`);
+                saveUserTournamentSelections();
+            }
+        });
+        
+        // Salva anche quando si usano i pulsanti "Seleziona Tutti" / "Deseleziona Tutti"
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'selectAllTournaments' || e.target.id === 'deselectAllTournaments') {
+                console.log(`🔄 Pulsante premuto: ${e.target.id}`);
+                setTimeout(() => {
+                    saveUserTournamentSelections();
+                }, 100);
+            }
+        });
+    }
+
+    // Configura il salvataggio automatico
+    setupTournamentAutoSave();
+});
+</script>
+{% endblock %}

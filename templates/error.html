@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Errore - Generatore Schedine Calcio{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Errore nell'Applicazione
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="bi bi-x-circle-fill text-danger" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h4 class="text-danger mb-3">Si è verificato un errore</h4>
+                
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                
+                <div class="mt-4">
+                    <h6>Possibili soluzioni:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Verifica che il file <code>output_finale.xlsx</code> sia presente nella cartella del progetto
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Verifica che il file <code>tornei.py</code> sia presente nella cartella del progetto
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Controlla che i file non siano corrotti o in uso da altre applicazioni
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            Riavvia l'applicazione dopo aver verificato i file
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="/" class="btn btn-primary">
+                        <i class="bi bi-arrow-clockwise me-2"></i>
+                        Riprova
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+
+{% block title %}Prezzi - Schedina Bot{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<section class="py-5 bg-light">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-tags me-3 text-primary"></i>Prezzi e Piani
+        </h1>
+        <p class="lead text-muted">Scegli il piano più adatto alle tue esigenze</p>
+    </div>
+</section>
+
+<!-- Pricing Cards -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <!-- Piano Base -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-light text-center py-4">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-seedling text-success me-2"></i>Base
+                        </h4>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price-display mb-4">
+                            <span class="display-4 fw-bold text-success">€15</span>
+                            <span class="text-muted">/10 crediti</span>
+                        </div>
+                        <p class="text-muted mb-4">Perfetto per iniziare</p>
+                        
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                10 crediti (10 schedine)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Tutti i tipi di schedina
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Personalizzazione completa
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Immagini HD
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Supporto email
+                            </li>
+                        </ul>
+                        
+                        <div class="price-per-credit text-muted small mb-3">
+                            €1.50 per schedina
+                        </div>
+                        
+                        {% if session.user_id %}
+                        <button class="btn btn-success btn-lg w-100" onclick="acquistaCrediti(10, 15)">
+                            <i class="fas fa-shopping-cart me-2"></i>Acquista Ora
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>Registrati
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Piano Pro -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border-primary shadow-lg position-relative">
+                    <div class="badge bg-primary position-absolute top-0 start-50 translate-middle px-3 py-2">
+                        <i class="fas fa-star me-1"></i>PIÙ POPOLARE
+                    </div>
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-rocket me-2"></i>Pro
+                        </h4>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price-display mb-4">
+                            <span class="display-4 fw-bold text-primary">€30</span>
+                            <span class="text-muted">/50 crediti</span>
+                        </div>
+                        <p class="text-muted mb-4">Il più conveniente</p>
+                        
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                50 crediti (50 schedine)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                Tutti i tipi di schedina
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                Personalizzazione completa
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                Immagini HD + Banner personalizzati
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                Supporto prioritario
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-primary me-2"></i>
+                                <strong>25% di sconto</strong>
+                            </li>
+                        </ul>
+                        
+                        <div class="price-per-credit text-muted small mb-3">
+                            €0.60 per schedina <span class="text-success">(Risparmi €45!)</span>
+                        </div>
+                        
+                        {% if session.user_id %}
+                        <button class="btn btn-primary btn-lg w-100" onclick="acquistaCrediti(50, 30)">
+                            <i class="fas fa-shopping-cart me-2"></i>Acquista Ora
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>Registrati
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Piano Premium -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark text-center py-4">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-crown me-2"></i>Premium
+                        </h4>
+                    </div>
+                    <div class="card-body text-center p-4">
+                        <div class="price-display mb-4">
+                            <span class="display-4 fw-bold text-warning">€100</span>
+                            <span class="text-muted">/250 crediti</span>
+                        </div>
+                        <p class="text-muted mb-4">Per i professionisti</p>
+                        
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                250 crediti (250 schedine)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                Tutti i tipi di schedina
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                Personalizzazione completa
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                Immagini HD + Banner personalizzati
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                Supporto VIP 24/7
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-warning me-2"></i>
+                                <strong>50% di sconto</strong>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Funzionalità esclusive</strong>
+                            </li>
+                        </ul>
+                        
+                        <div class="price-per-credit text-muted small mb-3">
+                            €0.40 per schedina <span class="text-success">(Risparmi €275!)</span>
+                        </div>
+                        
+                        {% if session.user_id %}
+                        <button class="btn btn-warning btn-lg w-100" onclick="acquistaCrediti(250, 100)">
+                            <i class="fas fa-shopping-cart me-2"></i>Acquista Ora
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>Registrati
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="text-center mb-5">
+                    <i class="fas fa-question-circle text-primary me-2"></i>Domande Frequenti
+                </h2>
+                
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq1">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse1">
+                                Come funziona il sistema di crediti?
+                            </button>
+                        </h2>
+                        <div id="collapse1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Ogni schedina generata consuma 1 credito. I crediti non scadono mai e puoi utilizzarli quando vuoi. 
+                                Alla registrazione ricevi 10 crediti gratuiti per provare il servizio.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq2">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse2">
+                                Posso personalizzare le schedine?
+                            </button>
+                        </h2>
+                        <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Assolutamente sì! Puoi scegliere i tornei, il range di quote, il numero di partite, 
+                                il tipo di scommesse e persino caricare banner personalizzati per le tue schedine.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq3">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse3">
+                                Le schedine sono garantite vincenti?
+                            </button>
+                        </h2>
+                        <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Nessuna schedina può essere garantita al 100%. Il nostro algoritmo ottimizza le probabilità 
+                                basandosi su dati statistici, ma il calcio rimane imprevedibile. Gioca sempre responsabilmente.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq4">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse4">
+                                Posso richiedere un rimborso?
+                            </button>
+                        </h2>
+                        <div id="collapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                I crediti acquistati non sono rimborsabili, ma non scadono mai. 
+                                Se hai problemi tecnici, contatta il nostro supporto per assistenza.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq5">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse5">
+                                Che metodi di pagamento accettate?
+                            </button>
+                        </h2>
+                        <div id="collapse5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Accettiamo tutte le principali carte di credito (Visa, Mastercard, American Express), 
+                                PayPal, bonifico bancario e pagamenti digitali sicuri.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="py-5">
+    <div class="container text-center">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="mb-4">
+                    <i class="fas fa-headset text-primary me-2"></i>Hai Altre Domande?
+                </h2>
+                <p class="lead text-muted mb-4">
+                    Il nostro team di supporto è sempre pronto ad aiutarti
+                </p>
+                <div class="row g-3 justify-content-center">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            <span>info@schedinabot.com</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            <span>+39 123 456 7890</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            <span>Lun-Ven 9:00-18:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Modal per acquisto crediti -->
+<div class="modal fade" id="purchaseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-shopping-cart me-2"></i>Acquista Crediti
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-coins fa-4x text-primary mb-3"></i>
+                    <h4 id="purchaseTitle">Acquisto Crediti</h4>
+                    <p class="text-muted" id="purchaseDescription">Stai per acquistare crediti</p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Nota:</strong> Questa è una demo. In produzione qui ci sarebbe l'integrazione con un sistema di pagamento reale (Stripe, PayPal, ecc.).
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary btn-lg" onclick="simulaAcquisto()">
+                        <i class="fas fa-credit-card me-2"></i>Procedi al Pagamento (DEMO)
+                    </button>
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPurchase = { credits: 0, price: 0 };
+
+function acquistaCrediti(credits, price) {
+    currentPurchase = { credits, price };
+    
+    document.getElementById('purchaseTitle').textContent = `Acquista ${credits} Crediti`;
+    document.getElementById('purchaseDescription').textContent = `Prezzo: €${price} (€${(price/credits).toFixed(3)} per credito)`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('purchaseModal'));
+    modal.show();
+}
+
+function simulaAcquisto() {
+    // Simula l'acquisto (in produzione qui ci sarebbe l'integrazione con il payment gateway)
+    fetch('/api/add_credits', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            credits: currentPurchase.credits,
+            price: currentPurchase.price
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Chiudi modal
+            bootstrap.Modal.getInstance(document.getElementById('purchaseModal')).hide();
+            
+            // Mostra successo
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                ${data.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            
+            // Aggiorna crediti nella navbar (se presente)
+            const creditsDisplay = document.querySelector('.credits-display');
+            if (creditsDisplay) {
+                // Ricarica la pagina per aggiornare i crediti
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            }
+        } else {
+            alert('Errore nell\'acquisto: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Errore:', error);
+        alert('Errore di connessione');
+    });
+}
+</script>
+{% endblock %}
